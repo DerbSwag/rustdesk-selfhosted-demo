@@ -1,0 +1,26 @@
+[OPTIONS]
+enable: 1
+policy_in: DROP
+policy_out: DROP
+ipfilter: 1
+macfilter: 1
+ndp: 0
+radv: 0
+
+[RULES]
+# Authorized admin & test endpoints (RFC 5737 Demo)
+IN ACCEPT -source 192.0.2.50/32 -p tcp -dport 22 -log nolog
+IN ACCEPT -source 192.0.2.50/32 -p tcp -dport 21115:21117 -log nolog
+IN ACCEPT -source 192.0.2.50/32 -p udp -dport 21116 -log nolog
+IN ACCEPT -source 192.0.2.60/32 -p tcp -dport 21115:21117 -log nolog
+IN ACCEPT -source 192.0.2.60/32 -p udp -dport 21116 -log nolog
+
+# Strict Egress: DNS only to internal resolver, block lateral RFC1918
+OUT ACCEPT -dest 192.0.2.53/32 -p udp -dport 53 -log nolog
+OUT ACCEPT -dest 192.0.2.53/32 -p tcp -dport 53 -log nolog
+OUT DROP -dest 10.0.0.0/8 -log nolog
+OUT DROP -dest 172.16.0.0/12 -log nolog
+OUT DROP -dest 192.168.0.0/16 -log nolog
+OUT ACCEPT -p tcp -dport 80 -log nolog
+OUT ACCEPT -p tcp -dport 443 -log nolog
+OUT ACCEPT -p udp -dport 123 -log nolog
